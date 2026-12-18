@@ -1,18 +1,38 @@
 # BUXDU Student System
+Demo boshqaruv paneli va FastAPI backend.
 
-Buxoro davlat universiteti uchun talabalar boshqaruvi demo interfeysi.
+## Frontend
+`index.html` ni brauzerda oching. Hozirgi frontend mustaqil demo rejimida, 1 000 sun'iy talaba bilan ishlaydi.
 
-## Ishga tushirish
-- `index.html` faylini brauzerda oching yoki GitHub Pages orqali nashr qiling.
-- Tashqi kutubxona yoki server talab qilinmaydi.
+## Backendni ishga tushirish
+Python 3.11+:
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+API: http://127.0.0.1:8000/docs
 
-## Demo imkoniyatlari
-- 1 000 ta sun'iy talaba yozuvi
-- Fakultet, yo'nalish, kurs va guruh bo'yicha qidirish/filtrlash
-- Kontraktlar va to'lov qoldiqlari (demo qiymatlar)
-- Baholar, GPA va davomat jadvallari
-- CSV hisobotlarni yuklab olish
-- Mobil qurilmaga mos boshqaruv paneli
+Demo bazaga 1 000 sun'iy talaba kiritish:
+```bash
+curl -X POST http://127.0.0.1:8000/demo/seed
+```
 
-## Muhim
-Bu o'quv/demo prototipi. Ma'lumotlar BuxDU rasmiy axborot tizimidan olinmagan. Haqiqiy talabalar, to'lovlar yoki baholarni kiritishdan oldin server tomoni autentifikatsiyasi, rollar, audit jurnali, ma'lumotlar bazasi, zaxira nusxa va universitet ruxsatlari bilan ishlab chiqarish tizimiga aylantirish kerak. Demo ma'lumotlar faqat brauzerda JavaScript orqali hosil qilinadi.
+## MySQL 8
+MySQL serverda `schema.sql` ni bajaring. Keyin `.env.example` ni `.env` qilib, DATABASE_URL ni quyidagicha sozlang:
+`mysql+pymysql://USER:PASSWORD@HOST:3306/buxdu`
+SECRET_KEY ni albatta tasodifiy uzun qiymatga almashtiring.
+
+## API
+- POST /auth/register, POST /auth/login, GET /auth/me
+- GET/POST/PUT/DELETE /students
+- GET /contracts, PUT /contracts/{student_id}
+- GET/POST /grades
+- GET/POST /attendance
+- GET /dashboard
+- POST /demo/seed
+
+## Eslatma
+Bu o'quv prototipi, BuxDUning rasmiy axborot tizimi emas. Demo talaba va to'lovlar sun'iy. Ishlab chiqarishga chiqarishdan oldin admin hisobini xavfsiz yaratish, rate limiting, audit log, domen bilan cheklangan CORS, backup, HTTPS, to'lov provayderlari va universitetning yozma ruxsati zarur. Demo seed endpoint faqat bo'sh bazaga ishlaydi.
