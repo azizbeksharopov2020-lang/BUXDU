@@ -199,3 +199,22 @@ def seed(db:Session=Depends(get_db)):
   s=Student(code=f"BU{i+1:04d}",full_name=f"{fn[i%10]} {ln[(i*7)%8]} {fn[(i*3+2)%10]} o‘g‘li",faculty=fac[f],major=maj[f],group_name=f"{101+i%8}-{c}",course=c,gpa=round(2.2+(i%19)*.1,2))
   db.add(s); db.flush(); db.add(Contract(student_id=s.id,amount=amount,paid=paid))
  db.commit(); return {"message":"1000 ta sun’iy demo talaba yaratildi","count":1000}
+
+class AdminBootstrapIn(BaseModel):
+ full_name:str=Field(min_length=3,max_length=160)
+ email:str
+ password:str=Field(min_length=12,max_length=128)
+ setup_key:str
+@app.post("/auth/bootstrap-admin")
+def bootstrap_admin(d:AdminBootstrapIn,db:Session=Depends(get_db)):
+ setup=os.getenv("ADMIN_SETUP_KEY")
+ if not setup or not hmac.compare_digest(d.setup_key,setup):
+  raise HTTPException(403,"Admin yaratish kaliti noto‘g‘ri yoki sozlanmagan")
+ if db.query(User).filter_by(role="admin").first():
+  raise HTTPException(409,"Administrator allaqachon mavjud")
+ email=d.email.strip().lower()
+ if db.query(User).filter_by(email=email).first():
+  raise HTTPException(409,"Email band")
+ u=User(full_name=d.full_name,email=email,password_hash=hash_password(d.password),role="admin")
+ db.add(u); db.commit(); db.refresh(u)
+ return {"id":u.id,"full_name":u.full_name,"email":u.email,"role":u.role}
